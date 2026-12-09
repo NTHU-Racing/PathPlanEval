@@ -1,0 +1,67 @@
+{
+  "planner_params": "/home/th12-dv/TH11-Driverless/src/3_drive/path_plan/config/path_plan_autox.yaml",
+  "step_m": 1.0,
+  "maps": 10060,
+  "wall_time_s": 8445.6,
+  "outcomes": {
+    "lap_complete": 9998,
+    "off_track": 55,
+    "no_path": 7
+  },
+  "lap_completion_rate": 0.9938369781312127,
+  "frames": 2975956,
+  "frame_pass_rate": 0.49394614705324946,
+  "frame_score_mean": 47.98099930417495,
+  "it_fallback_frame_share": 6.72052947019378e-06,
+  "gate_fail_frame_share": {
+    "sanity_monotonicity": 0.0,
+    "cone_clearance": 0.002353193393988352,
+    "boundary_containment": 0.0009559953171350651,
+    "max_curvature": 0.44611009033735716,
+    "heading_continuity": 0.11611730818600813,
+    "width_plausibility": 0.010575761200770441,
+    "cone_intrusion": 0.10294372631853428,
+    "normal_folding": 0.10490208860614875
+  },
+  "gate_fail_map_share": {
+    "sanity_monotonicity": 0.0,
+    "cone_clearance": 0.06033797216699801,
+    "boundary_containment": 0.03737574552683896,
+    "max_curvature": 0.999403578528827,
+    "heading_continuity": 0.8621272365805169,
+    "width_plausibility": 0.14512922465208747,
+    "cone_intrusion": 0.5956262425447316,
+    "normal_folding": 0.8352882703777336
+  },
+  "frame_metric_means": {
+    "max_abs_curvature": 0.30368418588469187,
+    "dkappa_ds_rms": 0.10163075646123261,
+    "min_cone_distance": 1.6573536123260435,
+    "min_clearance": 1.6146346226508896,
+    "overestimation_max": 0.06709380928706374,
+    "overestimation_p95": 0.003985149647012032,
+    "underestimation_rmse": 0.018141571045043253,
+    "width_rate_rms": 0.07132971263796362,
+    "corridor_completeness": 0.9501012624254473,
+    "jitter_lat_mean": 0.006533518002784961,
+    "jitter_lat_max": 0.03176029043166899
+  },
+  "plan_ms_mean": 19.27474204771372,
+  "plan_ms_p99_of_map_max": 65.35304,
+  "lap": {
+    "evaluated": 9998,
+    "pass_rate": 0.8297659531906382,
+    "score_mean": 82.15628460492098,
+    "score_if_passed_mean": 98.95279681936387,
+    "rel_laptime_excess_mean": 0.0011746489297859571,
+    "t_lap_over_t_ref_mean": 0.9598299633623227,
+    "failed_gates": {
+      "max_curvature": 1575,
+      "cone_clearance": 70,
+      "closed_loop_seam": 120,
+      "heading_continuity": 43
+    },
+    "maps_centerline_over_kappa_max": 6620,
+    "curvature_fail_with_centerline_ok": 197
+  }
+}

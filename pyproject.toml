@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsg-eval"
+version = "0.1.0"
+description = "FSG Driverless path & implicit-corridor evaluator"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "shapely>=2.0"]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+yaml = ["pyyaml"]
+test = ["pytest", "matplotlib"]
+
+[project.scripts]
+fsg-eval = "fsg_eval.cli:main"
+
+[tool.setuptools]
+packages = ["fsg_eval", "planners", "sim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

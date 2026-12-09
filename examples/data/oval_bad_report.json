@@ -1,0 +1,149 @@
+{
+  "passed": false,
+  "score": 0.0,
+  "profile": "autocross_lap1",
+  "gates": [
+    {
+      "name": "sanity_monotonicity",
+      "passed": true,
+      "applicable": true,
+      "worst_index": 135,
+      "worst_value": 1.3211653993039363e-14,
+      "limit": 0.02496582379508046,
+      "failing_indices": [],
+      "detail": "|(s[i+1]-s[i]) - ds|"
+    },
+    {
+      "name": "cone_clearance",
+      "passed": true,
+      "applicable": true,
+      "worst_index": 6,
+      "worst_value": 1.45,
+      "limit": 0.8999999999999999,
+      "failing_indices": [],
+      "detail": "min distance path point -> nearest cone"
+    },
+    {
+      "name": "boundary_containment",
+      "passed": true,
+      "applicable": true,
+      "worst_index": null,
+      "worst_value": null,
+      "limit": 0.0,
+      "failing_indices": [],
+      "detail": "0 point(s) outside, 0 segment crossing(s)"
+    },
+    {
+      "name": "max_curvature",
+      "passed": true,
+      "applicable": true,
+      "worst_index": 31,
+      "worst_value": 0.1,
+      "limit": 0.3,
+      "failing_indices": [],
+      "detail": ""
+    },
+    {
+      "name": "heading_continuity",
+      "passed": false,
+      "applicable": true,
+      "worst_index": 244,
+      "worst_value": 0.20000000000000018,
+      "limit": 0.19979494277048276,
+      "failing_indices": [
+        244
+      ],
+      "detail": "|wrap(psi[i+1]-psi[i])|, index i = segment start; 1 violation(s)"
+    },
+    {
+      "name": "closed_loop_seam",
+      "passed": false,
+      "applicable": true,
+      "worst_index": 245,
+      "worst_value": 0.20000000000000018,
+      "limit": 0.05,
+      "failing_indices": [
+        245
+      ],
+      "detail": "heading jump 0.200 rad >= 0.05"
+    },
+    {
+      "name": "width_plausibility",
+      "passed": true,
+      "applicable": true,
+      "worst_index": 0,
+      "worst_value": -0.5,
+      "limit": null,
+      "failing_indices": [],
+      "detail": "w>0 and W in [3.0, 6.0] m"
+    },
+    {
+      "name": "cone_intrusion",
+      "passed": false,
+      "applicable": true,
+      "worst_index": 1,
+      "worst_value": 0.30000000000000004,
+      "limit": 0.15,
+      "failing_indices": [
+        1
+      ],
+      "detail": "indices are cone indices; worst_value = depth inside claimed corridor [m]; 1 violation(s); nearest path index of worst cone: 6"
+    },
+    {
+      "name": "normal_folding",
+      "passed": true,
+      "applicable": true,
+      "worst_index": 31,
+      "worst_value": 0.17500000000000002,
+      "limit": 0.85,
+      "failing_indices": [],
+      "detail": "max(kappa*w_left, -kappa*w_right)"
+    }
+  ],
+  "metrics": {
+    "n_points": 246,
+    "ds": 0.4993164759016092,
+    "is_closed_loop": true,
+    "min_cone_distance": 1.45,
+    "seam_distance": 0.4993164759016242,
+    "seam_heading_jump": 0.20000000000000018,
+    "seam_curvature_jump": 0.0,
+    "max_cone_intrusion": 0.30000000000000004,
+    "max_abs_curvature": 0.1,
+    "bending_energy": 0.6191524301179955,
+    "dkappa_ds_max": 0.20027378391516384,
+    "dkappa_ds_rms": 0.025537980172277486,
+    "t_lap": 9.509072976148428,
+    "t_ref": 9.481989228177653,
+    "t_ref_source": "centerline",
+    "v_profile_min": 10.954451150103322,
+    "v_profile_max": 20.0,
+    "v_profile_mean": 13.574733266966653,
+    "v_profile_seam_delta": 0.20946951198064312,
+    "min_clearance": 1.75,
+    "pct_near_margin": 0.0,
+    "mean_centerline_deviation": 0.0,
+    "width_reference": "ground_truth",
+    "width_error_samples": 492,
+    "overestimation_max": 0.00014687407387459217,
+    "overestimation_p95": 0.00014430685276465294,
+    "underestimation_mean": 0.00016588269451506762,
+    "underestimation_rmse": 0.0022697419627307424,
+    "width_rate_rms": 0.0,
+    "corridor_completeness": 1.0,
+    "jitter_lat_mean": null,
+    "jitter_lat_max": null,
+    "jitter_samples": 0,
+    "margin_penalty": 0.0,
+    "boundary_penalty": 0.002991276226554007,
+    "rel_laptime_excess": 0.002856336082969758,
+    "score_if_passed": 99.76963953336299
+  },
+  "score_breakdown": {
+    "laptime": 0.04284504124454637,
+    "dkappa": 0.12768990086138743,
+    "jitter": 0.0,
+    "margin": 0.0,
+    "boundary": 0.05982552453108014
+  }
+}

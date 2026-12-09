@@ -1,0 +1,65 @@
+{
+  "planner_params": "autox.yaml (legal maps only)",
+  "step_m": 1.0,
+  "maps": 9510,
+  "wall_time_s": 0,
+  "outcomes": {
+    "lap_complete": 9510
+  },
+  "lap_completion_rate": 1.0,
+  "frames": 2809687,
+  "frame_pass_rate": 0.4982362804113056,
+  "frame_score_mean": 48.56088317560463,
+  "it_fallback_frame_share": 0.0,
+  "gate_fail_frame_share": {
+    "sanity_monotonicity": 0.0,
+    "cone_clearance": 0.00022529199871729484,
+    "boundary_containment": 0.00013880549684003947,
+    "max_curvature": 0.44357965851712305,
+    "heading_continuity": 0.11432305448969939,
+    "width_plausibility": 0.004204738819662119,
+    "cone_intrusion": 0.10197221256317875,
+    "normal_folding": 0.1033588438854577
+  },
+  "gate_fail_map_share": {
+    "sanity_monotonicity": 0.0,
+    "cone_clearance": 0.04584647739221872,
+    "boundary_containment": 0.025972660357518402,
+    "max_curvature": 0.9993690851735015,
+    "heading_continuity": 0.8588853838065195,
+    "width_plausibility": 0.12166140904311251,
+    "cone_intrusion": 0.5882229232386961,
+    "normal_folding": 0.8307045215562566
+  },
+  "frame_metric_means": {
+    "max_abs_curvature": 0.3015462176656152,
+    "dkappa_ds_rms": 0.1011058264984227,
+    "min_cone_distance": 1.6649689663512093,
+    "min_clearance": 1.62174594637224,
+    "overestimation_max": 0.060408786540483705,
+    "overestimation_p95": 0.003648426919032597,
+    "underestimation_rmse": 0.016316725552050475,
+    "width_rate_rms": 0.07042531861198738,
+    "corridor_completeness": 0.9504298275499475,
+    "jitter_lat_mean": 0.006142967402733964,
+    "jitter_lat_max": 0.03078541955835962
+  },
+  "plan_ms_mean": 19.10142239747634,
+  "plan_ms_p99_of_map_max": 65.0771,
+  "lap": {
+    "evaluated": 9510,
+    "pass_rate": 0.8378548895899054,
+    "score_mean": 82.95763700210306,
+    "score_if_passed_mean": 98.95557540904312,
+    "rel_laptime_excess_mean": 0.001178130389064143,
+    "t_lap_over_t_ref_mean": 0.9598079111921574,
+    "failed_gates": {
+      "max_curvature": 1459,
+      "closed_loop_seam": 116,
+      "heading_continuity": 37,
+      "cone_clearance": 2
+    },
+    "maps_centerline_over_kappa_max": 6275,
+    "curvature_fail_with_centerline_ok": 181
+  }
+}

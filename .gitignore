@@ -1,0 +1,22 @@
+# environment / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+.claude/
+
+# large data (regenerate: maps are the raw input, datasets via tools/build_dataset.py)
+maps/
+datasets/
+
+# run outputs (results/autox_full and map_legality.csv are kept as the reference)
+results/*
+!results/autox_full/
+!results/map_legality.csv
+results/ros2_logs/
+
+# evaluator CLI outputs
+report.json
+out.png

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path Evaluator</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Path Evaluator <span class="muted small">FSG driverless path planners</span></div>
+  <div class="status" id="status"></div>
+</header>
+
+<div class="shell">
+  <nav class="nav" id="nav">
+    <div class="navlabel">Workflow</div>
+    <a href="#run" data-page="run"><span class="step">1</span><span><b>Run evaluation</b><small>a planner on many maps</small></span></a>
+    <a href="#results" data-page="results"><span class="step">2</span><span><b>Analyze results</b><small>what passed, what failed</small></span></a>
+    <a href="#inspect" data-page="inspect"><span class="step">3</span><span><b>Inspect a map</b><small>replay frame by frame</small></span></a>
+    <a href="#eval" data-page="eval"><span class="step">4</span><span><b>Evaluate trajectory</b><small>score any planner's output</small></span></a>
+    <div class="navlabel">Reference</div>
+    <a href="#ref" data-page="ref"><span class="step">?</span><span><b>Rules &amp; metrics</b><small>how everything is scored</small></span></a>
+    <div id="nav-jobs" class="navjobs"></div>
+  </nav>
+
+  <main class="content">
+  <!-- ============================== 1. Run evaluation ============================== -->
+  <section class="page" id="page-run">
+    <div class="pagehead">
+      <h1>1 · Run evaluation</h1>
+      <p>Drive a path planner around many maps in closed loop and score every planning cycle and the whole lap.
+        Results land in <code>results/&lt;run name&gt;/</code> and open in <a href="#results">Analyze results</a>.
+        To compare planners, run each on the same maps and seed, then use <i>Compare with</i>.</p>
+    </div>
+    <div class="panel">
+      <h3>What a run does</h3>
+      <div class="pipeline" id="pipeline"></div>
+    </div>
+    <div class="panel" id="addplanner">
+      <h3>Testing your own planner <button class="ghost small" id="j-rescan" style="float:right">Reload planners</button></h3>
+      <div id="j-planners" class="planners"></div>
+      <details><summary>How to add a planner</summary>
+        <ol class="steps">
+          <li>Planners are ROS 2 nodes, tested as built: copy <code>planners/th11.py</code> to <code>planners/my_node.py</code> and set <code>name</code>,
+            the workspace <code>setup</code> scripts, <code>package</code>/<code>executable</code>, <code>config_dir</code> and <code>topics</code>.</li>
+          <li>The node runs under simulated time in a private ROS domain; the config chosen here is its parameter YAML (<code>--params-file</code>).</li>
+          <li>Check it: <code>.venv/bin/python -m sim.check my_node</code>, then press <b>Reload planners</b> here.</li>
+        </ol>
+        <p class="muted small">Full guide: <code>planners/README.md</code>. Interface details: <a href="#ref/interface">Rules &amp; metrics → Planner interface</a>.</p>
+      </details>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>New run</h3>
+        <form id="j-form" class="form">
+          <label>Run name <input id="j-name" placeholder="e.g. autox_tuned_v2" pattern="[A-Za-z0-9_.\-]+"></label>
+          <label>Maps <select id="j-source"></select><small>Use a dataset of FS-legal maps for a fair score; raw folders include illegal tracks.</small></label>
+          <div class="row2">
+            <label>Planner <select id="j-planner"></select><small id="j-pdesc"></small></label>
+            <label>Config <select id="j-params"></select><small>Edit the file to try new settings.</small></label>
+          </div>
+          <details class="perc"><summary>Perception (default: perfect)</summary>
+            <div class="row2">
+              <label>Sense range [m] <input id="j-range" type="number" min="1" placeholder="planner default"></label>
+              <label>Field of view [deg] <input id="j-fov" type="number" min="10" max="360" value="360"></label>
+            </div>
+            <div class="row2">
+              <label>Position noise σ [m] <input id="j-noise" type="number" min="0" step="0.01" value="0"></label>
+              <label>Missed cones [0–1] <input id="j-miss" type="number" min="0" max="1" step="0.01" value="0"></label>
+            </div>
+            <label>Unknown colour [0–1] <input id="j-unk" type="number" min="0" max="1" step="0.01" value="0"></label>
+          </details>
+          <div class="row2">
+            <label>Maps to run
+              <select id="j-scope"><option value="sample">Random sample</option><option value="all">All maps</option></select></label>
+            <label>Sample size <input id="j-limit" type="number" value="200" min="1"></label>
+          </div>
+          <div class="row2">
+            <label>Seed <input id="j-seed" type="number" value="0"><small>Same seed → same sample, so runs are comparable.</small></label>
+            <label>Step per cycle [m] <input id="j-step" type="number" value="1.0" min="0.2" max="5" step="0.1"><small>1 m at 10 Hz = 10 m/s.</small></label>
+          </div>
+          <div class="row2">
+            <label>Worker processes <input id="j-workers" type="number" min="1"></label>
+            <label>Diagnostic plots <input id="j-plots" type="number" value="12" min="0" max="100"><small>of the worst maps</small></label>
+          </div>
+          <div class="estimate" id="j-estimate"></div>
+          <button class="primary" type="submit" id="j-go">Start run</button>
+          <div class="error" id="j-error"></div>
+        </form>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Running &amp; recent jobs</h3>
+          <div id="j-jobs" class="jobs"><div class="muted">No jobs started from this page yet.</div></div>
+        </div>
+        <div class="panel">
+          <h3>Finished runs</h3>
+          <div class="tablewrap"><table id="j-runs"><thead><tr><th>Run</th><th>Planner</th><th class="num">Maps</th><th>Config</th><th class="num">Lap done</th><th class="num">Lap pass</th><th class="num">Frame pass</th><th class="num">Time</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 2. Results ============================== -->
+  <section class="page" id="page-results">
+    <div class="pagehead">
+      <h1>2 · Analyze results</h1>
+      <p>Start with the three questions below, read the findings, then click a gate to see which maps fail it and open one in
+        <a href="#inspect">Inspect a map</a>. Everything recalculates for the filters you set.</p>
+    </div>
+    <div class="toolbar panel">
+      <label>Run <select id="b-run"></select></label>
+      <label>Compare with <select id="b-cmp"><option value="">—</option></select></label>
+      <span class="sep"></span>
+      <label>Legality <select id="b-legal"><option value="">any</option><option value="legal" selected>legal only</option><option value="illegal">illegal only</option></select></label>
+      <label>Outcome <select id="b-outcome"><option value="">any</option></select></label>
+      <label>Lap <select id="b-lap"><option value="">any</option><option value="pass">pass</option><option value="fail">fail</option><option value="none">no lap</option></select></label>
+      <label>Gate <select id="b-gate"><option value="">any</option></select></label>
+      <input id="b-search" type="search" placeholder="Search map…">
+      <button id="b-reset" class="ghost">Reset filters</button>
+    </div>
+    <div id="b-meta" class="muted small runmeta"></div>
+
+    <div class="questions" id="b-questions"></div>
+
+    <div class="panel">
+      <h3>Key findings</h3>
+      <ul id="b-findings" class="findings"></ul>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>Why planning cycles fail <span class="muted small">share of frames failing each hard gate · click to filter</span></h3>
+        <div id="b-gatebars" class="bars"></div>
+      </div>
+      <div class="panel">
+        <h3>Why laps fail <span class="muted small">completed laps failing each gate · click to filter</span></h3>
+        <div id="b-lapbars" class="bars"></div>
+        <h3 style="margin-top:14px">How runs ended</h3>
+        <div id="b-outbars" class="bars"></div>
+      </div>
+    </div>
+
+    <div class="grid4">
+      <div class="panel tight"><h4>Frame pass rate per map</h4><canvas class="hist" id="h-fpr"></canvas></div>
+      <div class="panel tight"><h4>Lap score</h4><canvas class="hist" id="h-lap"></canvas></div>
+      <div class="panel tight"><h4>T_lap / T_ref <span class="muted">(&lt;1 = faster than centerline)</span></h4><canvas class="hist" id="h-ratio"></canvas></div>
+      <div class="panel tight"><h4>Worst planning time per map [ms]</h4><canvas class="hist" id="h-ms"></canvas></div>
+    </div>
+
+    <div class="panel">
+      <h3>Maps <span class="muted small" id="b-count"></span></h3>
+      <div class="tablewrap"><table id="b-table"><thead></thead><tbody></tbody></table></div>
+      <button id="b-more" class="ghost">Show more</button>
+    </div>
+  </section>
+
+  <!-- ============================== 3. Inspect ============================== -->
+  <section class="page" id="page-inspect">
+    <div class="pagehead">
+      <h1>3 · Inspect a map</h1>
+      <p>Run the planner on one map and replay it. Each frame is one planning cycle: the planned path is green where it
+        passes and red where a <a href="#ref/gates">hard gate</a> fails. Click a gate on the right to circle its failing points.</p>
+    </div>
+    <div class="runlayout">
+      <aside class="side">
+        <div class="panel">
+          <h3>Map</h3>
+          <label class="stack">Source <select id="r-source"></select></label>
+          <input id="r-search" type="search" placeholder="Filter maps…">
+          <div id="r-maplist" class="maplist"></div>
+          <div id="r-mapinfo" class="mapinfo muted"></div>
+        </div>
+        <div class="panel">
+          <h3>Planner</h3>
+          <label class="stack">Planner <select id="r-planner"></select></label>
+          <label class="stack">Config <select id="r-params"></select></label>
+          <label class="stack">Step per cycle [m] <input id="r-step" type="number" value="1.0" min="0.2" max="5" step="0.1"></label>
+          <details class="perc"><summary>Perception</summary>
+            <label class="stack">Sense range [m] <input id="r-range" type="number" min="1" placeholder="planner default"></label>
+            <label class="stack">Field of view [deg] <input id="r-fov" type="number" value="360"></label>
+            <label class="stack">Position noise σ [m] <input id="r-noise" type="number" step="0.01" value="0"></label>
+            <label class="stack">Missed cones [0–1] <input id="r-miss" type="number" step="0.01" value="0"></label>
+            <label class="stack">Unknown colour [0–1] <input id="r-unk" type="number" step="0.01" value="0"></label>
+          </details>
+          <button id="r-go" class="primary">Run planner</button>
+          <div id="r-runinfo" class="small"></div>
+        </div>
+        <div class="panel">
+          <h3>Layers</h3>
+          <div id="r-layers" class="layers"></div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="viewbar">
+          <div class="seg" id="r-mode">
+            <button data-mode="frame" class="on" title="One planning cycle, scored with autocross_lap1">Frame</button>
+            <button data-mode="lap" title="The whole driven lap, scored with trackdrive_lap2">Lap</button>
+          </div>
+          <button id="r-fit" class="ghost" title="Fit map (F)">Fit</button>
+          <button id="r-follow" class="ghost toggle on" title="Keep the car in view">Follow car</button>
+          <span class="muted small keys">drag pan · wheel zoom · ←/→ frame · space play · N next failing</span>
+        </div>
+        <canvas id="r-canvas" class="mapcanvas"></canvas>
+        <div class="legend" id="r-legend"></div>
+        <div class="timeline">
+          <button id="r-prev" class="ghost" title="Previous frame (←)">◀</button>
+          <button id="r-play" class="ghost" title="Play / pause (space)">▶</button>
+          <button id="r-next" class="ghost" title="Next frame (→)">▶|</button>
+          <button id="r-nextfail" class="ghost" title="Next failing frame (N)">next ✗</button>
+          <input id="r-slider" type="range" min="0" max="0" value="0">
+          <span id="r-frame" class="mono"></span>
+        </div>
+        <canvas id="r-strip" class="strip" title="Frame score; red ticks = failing frames (click to jump)"></canvas>
+        <div class="grid2">
+          <div class="panel tight"><h4>Curvature along the path <a class="info" href="#ref/gate-max_curvature">ⓘ</a></h4><canvas id="r-kchart" class="chart"></canvas></div>
+          <div class="panel tight"><h4>Claimed vs true corridor width <a class="info" href="#ref/metric-overestimation_max">ⓘ</a></h4><canvas id="r-wchart" class="chart"></canvas></div>
+        </div>
+      </div>
+
+      <aside class="report" id="r-report">
+        <div class="empty muted">Pick a map and press <b>Run planner</b>, or open a map from <a href="#results">results</a>.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================== 4. Evaluate trajectory ============================== -->
+  <section class="page" id="page-eval">
+    <div class="pagehead">
+      <h1>4 · Evaluate a trajectory</h1>
+      <p>Score a trajectory from any planner (yours, a log, a simulator) against a map, with the same gates and metrics.</p>
+    </div>
+    <div class="runlayout">
+      <aside class="side">
+        <div class="panel">
+          <h3>Map</h3>
+          <label class="stack">Source <select id="e-source"></select></label>
+          <input id="e-search" type="search" placeholder="Filter maps…">
+          <div id="e-maplist" class="maplist short"></div>
+          <div class="muted small" style="margin-top:8px">…or upload your own (overrides the map above):</div>
+          <label class="stack">cones.json <input id="e-cones" type="file" accept=".json"></label>
+          <label class="stack">track.json <span class="muted">(optional, enables containment &amp; width accuracy)</span> <input id="e-track" type="file" accept=".json"></label>
+        </div>
+        <div class="panel">
+          <h3>Trajectory</h3>
+          <label class="stack">trajectory.json <input id="e-traj" type="file" accept=".json"></label>
+          <label class="stack">previous frame <span class="muted">(optional, enables jitter)</span> <input id="e-prev" type="file" accept=".json"></label>
+          <label class="stack">Profile <a class="info" href="#ref/profiles">ⓘ</a> <select id="e-profile"></select></label>
+          <label class="stack">Closed loop <select id="e-closed"><option value="">as in file</option><option value="1">yes</option><option value="0">no</option></select></label>
+          <button id="e-go" class="primary">Evaluate</button>
+          <details class="small"><summary>File formats</summary>
+            <p><b>trajectory.json</b><br><code>{"is_closed_loop": false, "ds": 0.5, "version": 0, "timestamp": 0,<br>&nbsp;"points": [{"s","x","y","yaw","curvature","w_left","w_right","v","a"}, …]}</code><br>
+            SI units, yaw/curvature CCW-positive, uniform <code>ds</code>; widths −1 if unknown.</p>
+            <p><b>cones.json</b> <code>{"cones": [{"x","y","color"}]}</code>, color 1 blue · 2 yellow · 3 small orange · 4 big orange.</p>
+            <p><b>track.json</b> <code>{"left": [[x,y]…], "right": [[x,y]…], "closed": true, "centerline": [[x,y]…]}</code></p>
+          </details>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="viewbar"><button id="e-fit" class="ghost">Fit</button><span id="e-title" class="muted small"></span></div>
+        <canvas id="e-canvas" class="mapcanvas"></canvas>
+        <div class="grid2">
+          <div class="panel tight"><h4>Curvature</h4><canvas id="e-kchart" class="chart"></canvas></div>
+          <div class="panel tight"><h4>Velocity profile <a class="info" href="#ref/metric-t_lap">ⓘ</a></h4><canvas id="e-vchart" class="chart"></canvas></div>
+        </div>
+      </div>
+      <aside class="report" id="e-report"><div class="empty muted">Choose a map, upload a trajectory and press <b>Evaluate</b>.</div></aside>
+    </div>
+  </section>
+
+  <!-- ============================== Reference ============================== -->
+  <section class="page" id="page-ref">
+    <div class="pagehead">
+      <h1>Rules &amp; metrics</h1>
+      <p>How a trajectory is judged. Limits and weights below are read from the evaluator's live configuration.</p>
+    </div>
+    <div class="refwrap">
+      <nav class="toc" id="ref-toc"></nav>
+      <div id="ref-body" class="refbody"></div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden><div class="modal-body"><button class="ghost close" id="modal-close">✕</button><img id="modal-img" alt=""></div></div>
+<div id="tip" class="tip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

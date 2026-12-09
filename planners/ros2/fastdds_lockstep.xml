@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used by planners/ros2/bridge.py only: a fast writer heartbeat so a reliable publish is acknowledged within
+     ~1 ms (the default 3 s heartbeat makes "wait until the node has the cones" take seconds). -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <publisher profile_name="pp_eval_default_publisher" is_default_profile="true">
+    <times>
+      <heartbeatPeriod><sec>0</sec><nanosec>1000000</nanosec></heartbeatPeriod>
+      <initialHeartbeatDelay><sec>0</sec><nanosec>0</nanosec></initialHeartbeatDelay>
+    </times>
+  </publisher>
+</profiles>
