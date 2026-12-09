@@ -269,7 +269,8 @@ class Bridge:
 
 
 def main():
-    _die_with_parent()
+    # No PR_SET_PDEATHSIG here: it fires when the *thread* that spawned us exits (e.g. a UI request thread),
+    # not the process. The bridge exits on stdin EOF instead, which happens when the parent process dies.
     cfg = json.loads(sys.argv[1])
     try:
         br = Bridge(cfg)

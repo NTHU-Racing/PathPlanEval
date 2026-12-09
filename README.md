@@ -4,6 +4,9 @@ Drives a path planner (a ROS 2 node, run as built) around thousands of Formula S
 simulated time, and scores every planning cycle and the driven lap with `fsg_eval`
 (spec: [docs/fsg_path_evaluator_spec.md](docs/fsg_path_evaluator_spec.md)).
 
+**New here? Read the [user manual](docs/user_manual.md)**: setup, the web UI (also from another computer),
+the develop-and-evaluate workflow, adding a planner, reading results and troubleshooting.
+
 ```
 fsg_eval/      evaluator library: 9 hard gates, soft metrics, score, profiles; map loading, FS track legality
 sim/           closed-loop simulator and runners
@@ -16,7 +19,7 @@ ui/            web UI: run, analyze, inspect, evaluate, rules & metrics (see ui/
 tools/         dataset tools: check_maps.py (legality), build_dataset.py
 tests/         pytest suite
 examples/      evaluator demo inputs (make_examples.py)
-docs/          evaluator specification
+docs/          user manual, evaluator specification
 maps/          raw maps (001.Maps/csv)
 datasets/      evaluation datasets: fsg_001_legal/<map>/{cones,track,meta}.json (legal maps only)
 results/       runs: <run>/{per_map.csv, summary.json, summary.md, plots/}; map_legality.csv

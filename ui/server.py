@@ -296,6 +296,9 @@ _plock = threading.Lock()
 def planner_instance(pname: str, config: str | None):
     key = (pname, config or "")
     with _plock:
+        proc = getattr(_planners[key][0], "_proc", None) if key in _planners else None
+        if proc is not None and proc.poll() is not None:     # its ROS process died: start a fresh one
+            del _planners[key]
         if key not in _planners:
             _planners[key] = (planners_base.create(pname, config), threading.Lock())
         return _planners[key]

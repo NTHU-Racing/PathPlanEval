@@ -720,8 +720,10 @@ async function pickRunMap(source, name) {
   $("#r-report").innerHTML = `<div class="empty muted">Press <b>Run planner</b> to simulate ${esc(name)}.</div>`;
   $("#r-runinfo").textContent = "";
   status("loading map…", true);
+  let err = null;
   try { RUN.map = await api(`/api/map?source=${encodeURIComponent(source)}&map=${encodeURIComponent(name)}`); }
-  catch (e) { status(e.message); return; } finally { status("", false); }
+  catch (e) { err = e; RUN.map = null; } finally { status("", false); }
+  if (err) { status(err.message); $("#r-runinfo").innerHTML = `<div class="muted" style="margin-top:8px">${esc(err.message)}</div>`; return; }
   const lg = RUN.map.legality;
   $("#r-mapinfo").innerHTML = `length ${fmt(RUN.map.length, 1)} m · ${RUN.map.cones.length} cones<br>` +
     (lg ? `${lg.legal ? `<span class="pill pass">legal track</span>` : `<span class="pill warn" data-tip="${esc(lg.violations)}">illegal track</span> ${info("legality")}<br><span class="small">${esc(splitG(lg.violations).join(", "))}</span>`}<br>min width ${fmt(lg.min_width, 2)} m · min outer radius ${fmt(lg.min_outer_radius, 2)} m` : "");
@@ -729,16 +731,25 @@ async function pickRunMap(source, name) {
   fitRun();
 }
 async function simulate() {
-  if (!RUN.map) return;
+  if (!RUN.map) {
+    $("#r-runinfo").innerHTML = `<div class="muted" style="margin-top:8px">Pick a map from the list first.</div>`;
+    return;
+  }
   stopPlay();
   const btn = $("#r-go"); btn.disabled = true; btn.textContent = "Running… (~5 s)";
   status(`simulating ${RUN.map.name}…`, true);
+  let err = null;
   try {
     RUN.sim = await api("/api/simulate", { source: $("#r-source").value, map: RUN.map.name, planner: $("#r-planner").value, config: $("#r-params").value,
       step: +$("#r-step").value, perception: perceptionOf("r") });
     RUN.map = RUN.sim.map;
-  } catch (e) { status(e.message); RUN.sim = null; return; }
+  } catch (e) { err = e; RUN.sim = null; }
   finally { btn.disabled = false; btn.textContent = "Run planner"; status("", false); }
+  if (err) {
+    $("#r-runinfo").innerHTML = `<div style="margin-top:8px"><span class="pill fail">planner error</span></div><div class="muted">${esc(err.message)}</div>`;
+    status(err.message);
+    return;
+  }
   const s = RUN.sim, st = s.stats, lap = s.lap;
   $("#r-runinfo").innerHTML = `<div style="margin-top:8px">${s.outcome === "lap_complete" ? `<span class="pill pass">lap complete</span>` : `<span class="pill fail">${esc(s.outcome)}</span>`}
     ${lap ? `<span class="pill ${lap.passed ? "pass" : "fail"}">lap ${lap.passed ? "pass" : "fail"} ${fmt(lap.score, 1)}</span>` : ""}</div>
