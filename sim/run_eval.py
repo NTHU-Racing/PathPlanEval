@@ -35,6 +35,15 @@ SIM_FIELDS = ("step", "sense_range", "fov_deg", "pos_noise", "miss_prob", "unkno
 GATES = ["sanity_monotonicity", "cone_clearance", "boundary_containment", "max_curvature", "heading_continuity",
          "width_plausibility", "cone_intrusion", "normal_folding"]
 
+def _short(path) -> str:
+    """Config path for the run summary, with the home directory as ~ (summaries are shared)."""
+    if not path:
+        return ""
+    home = str(Path.home())
+    s = str(path)
+    return "~" + s[len(home):] if s.startswith(home + "/") else s
+
+
 _planner = None
 _cfg = None
 
@@ -99,7 +108,7 @@ def summarize(rows: list[dict], params: str, step: float, wall: float, planner: 
                 k, v = kv.rsplit(":", 1)
                 src[k] += int(v)
     return {
-        "planner": planner, "planner_params": str(params), "step_m": step, "maps": n, "wall_time_s": round(wall, 1),
+        "planner": planner, "planner_params": _short(params), "step_m": step, "maps": n, "wall_time_s": round(wall, 1),
         "outcomes": dict(oc),
         "lap_completion_rate": oc.get("lap_complete", 0) / n if n else 0.0,
         "frames": frames,
@@ -215,7 +224,7 @@ def main(argv=None):
         w.writerows(rows)
     s = summarize(rows, config or "", a.step, wall, planner=a.planner)
     s["run"] = {"maps_source": str(a.maps), "limit": a.limit, "seed": a.seed, "workers": a.workers,
-                "planner": a.planner, "config": config, "perception": sim_kw,
+                "planner": a.planner, "config": _short(config), "perception": sim_kw,
                 "finished": time.strftime("%Y-%m-%d %H:%M:%S")}
     (out / "summary.json").write_text(json.dumps(s, indent=2))
     (out / "summary.md").write_text(summary_md(s, rows))

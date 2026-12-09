@@ -1,5 +1,5 @@
 {
-  "planner_params": "/home/th12-dv/TH11-Driverless/src/3_drive/path_plan/config/path_plan_autox.yaml",
+  "planner_params": "~/TH11-Driverless/src/3_drive/path_plan/config/path_plan_autox.yaml",
   "step_m": 1.0,
   "maps": 10060,
   "wall_time_s": 8445.6,

@@ -51,6 +51,15 @@ Load a map with `fsg_eval.maps.load_dataset_map(dir)`, or pass `cones.json` / `t
 META_KEYS = ["min_width", "min_outer_radius", "max_cone_spacing", "min_section_gap"]
 
 
+def _rel(path) -> str:
+    """Path relative to the repo when inside it (datasets are shared; no machine-specific paths)."""
+    p = Path(path).resolve()
+    try:
+        return str(p.relative_to(HERE.parent))
+    except ValueError:
+        return str(p)
+
+
 def _one(args) -> dict:
     path, out = args
     try:
@@ -58,10 +67,10 @@ def _one(args) -> dict:
         leg = check_track(tm.track.left, tm.track.right, tm.track.centerline,
                           tm.cones.xy()[tm.cones.colors() >= 3])
     except Exception as e:
-        return {"map": Path(path).stem, "legal": False, "violations": f"load_error:{e}", "source": path}
-    row = {"map": tm.name, **leg.to_dict(), "source": path}
+        return {"map": Path(path).stem, "legal": False, "violations": f"load_error:{e}", "source": _rel(path)}
+    row = {"map": tm.name, **leg.to_dict(), "source": _rel(path)}
     if leg.legal:
-        meta = {"source": str(Path(path).resolve()),
+        meta = {"source": _rel(path),
                 "legality": {k: (None if row[k] == float("inf") else round(row[k], 4)) for k in META_KEYS}}
         save_dataset_map(tm, out, meta)
     return row
@@ -89,7 +98,7 @@ def main(argv=None):
             w = csv.DictWriter(fh, fieldnames=keys)
             w.writeheader()
             w.writerows(rs)
-    (out / "README.md").write_text(README.format(name=out.name, src=a.maps, n_ok=len(ok), n_all=len(rows),
+    (out / "README.md").write_text(README.format(name=out.name, src=_rel(a.maps), n_ok=len(ok), n_all=len(rows),
                                                  n_bad=len(bad)))
     print(f"{len(ok)}/{len(rows)} legal maps -> {out}")
     print("rejected:", Counter(v for r in bad for v in str(r["violations"]).split(";") if v).most_common())

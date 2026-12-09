@@ -1,6 +1,6 @@
 # TH11 autox path planner — offline evaluation
 
-- Planner params: `/home/th12-dv/TH11-Driverless/src/3_drive/path_plan/config/path_plan_autox.yaml`
+- Planner params: `~/TH11-Driverless/src/3_drive/path_plan/config/path_plan_autox.yaml`
 - Maps: **10060**, step 1.0 m/frame, wall time 8445.6 s
 
 ## Closed-loop lap
