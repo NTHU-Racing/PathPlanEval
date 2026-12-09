@@ -1,0 +1,16 @@
+{
+ "name": "track_5900_20261111_085757_293",
+ "start": {
+  "x": 17.5872,
+  "y": 24.1105,
+  "yaw": 1.106659
+ },
+ "length": 408.693,
+ "source": "maps/001.Maps/csv/track_5900_20261111_085757_293.csv",
+ "legality": {
+  "min_width": 3.1686,
+  "min_outer_radius": 5.2394,
+  "max_cone_spacing": 4.8083,
+  "min_section_gap": 4.2366
+ }
+}

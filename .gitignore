@@ -7,9 +7,10 @@ __pycache__/
 build/
 .claude/
 
-# large data (regenerate: maps are the raw input, datasets via tools/build_dataset.py)
+# large data: raw maps stay local; the legal dataset (datasets/fsg_001_legal) is committed
 maps/
-datasets/
+datasets/*
+!datasets/fsg_001_legal/
 
 # run outputs (results/autox_full and map_legality.csv are kept as the reference)
 results/*

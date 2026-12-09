@@ -1,0 +1,16 @@
+{
+ "name": "track_2837_20261111_051038_827",
+ "start": {
+  "x": -33.7572,
+  "y": -27.3607,
+  "yaw": 2.479805
+ },
+ "length": 295.525,
+ "source": "maps/001.Maps/csv/track_2837_20261111_051038_827.csv",
+ "legality": {
+  "min_width": 3.1673,
+  "min_outer_radius": 7.9944,
+  "max_cone_spacing": 4.5444,
+  "min_section_gap": 3.5002
+ }
+}

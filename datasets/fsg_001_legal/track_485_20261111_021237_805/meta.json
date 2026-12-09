@@ -1,0 +1,16 @@
+{
+ "name": "track_485_20261111_021237_805",
+ "start": {
+  "x": -44.101,
+  "y": -19.875,
+  "yaw": 1.725999
+ },
+ "length": 292.166,
+ "source": "maps/001.Maps/csv/track_485_20261111_021237_805.csv",
+ "legality": {
+  "min_width": 3.0803,
+  "min_outer_radius": 6.4695,
+  "max_cone_spacing": 4.7526,
+  "min_section_gap": null
+ }
+}
